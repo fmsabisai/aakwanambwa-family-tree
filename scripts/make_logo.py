@@ -1,9 +1,9 @@
 """Makes every icon, picture layer and texture from the family logo (source/, kept out of the repo).
 Run from the project folder:  python scripts/make_logo.py [preview.png]      needs numpy, opencv, pillow
   docs/img/dog-body.webp, dog-head.webp   the dog in two layers, so it can lift and tilt its head
-  docs/img/dog.webp, stalk.webp           the dog alone; one mahangu plant (mirror it for the other side)
+  docs/img/dog.webp, stalk.webp           the dog and one side plant, both as they are in the logo
   docs/img/logo-full.webp                 the whole logo
-  docs/img/weave.webp, weave-dark.webp    seamless texture: the coiled weave of a harvest basket
+  docs/img/paws.webp, paws-dark.webp      seamless texture: paw prints and bones
   docs/icons/*.png                        app icons"""
 import pathlib, sys, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFilter
@@ -56,16 +56,25 @@ def icon(size, corner, inset=1.0):
     if corner: k = Image.new('L', (S, S), 0); ImageDraw.Draw(k).rounded_rectangle((0, 0, S-1, S-1), S*.225, fill=255); bg.putalpha(k)
     return bg.resize((size, size), Image.LANCZOS)
 for n, s, c, i in [('icon-1024', 1024, 1, 1), ('icon-512', 512, 1, 1), ('icon-192', 192, 1, 1), ('favicon-32', 32, 1, 1), ('icon-180', 180, 0, 1), ('store-icon-512', 512, 0, 1), ('icon-maskable-512', 512, 0, .78), ('logo-full', 2048, 1, 1)]: icon(s, c, i).save(ICO/f'{n}.png', optimize=True)
-# ---- texture: the coiled weave of a harvest basket, seamless
-def weave(col, alpha, name):
-    T = 480; Z = 3; rows, n = 16, 30; m = Image.new('L', (T*Z, T*Z), 0); d = ImageDraw.Draw(m); h = T/rows; w = T/n; rs = np.random.default_rng(7); band = [0, 0, 1, 0, 0, 2, 0, 0, 1, 0, 0, 2, 0, 0, 1, 2]
-    for r in range(rows):
-        d.line([(0, r*h*Z), (T*Z, r*h*Z)], fill=150, width=3)
-        for c in range(-2, n+2):
-            x = (c+(r % 2)*.5)*w; L = 255 if band[r] == 1 and (c % 6) < 3 else 200 if band[r] == 2 and (c % 10) in (4, 5) else 120
-            d.line([((x+w*.1)*Z, (r+.86)*h*Z), ((x+w*.9)*Z, (r+.14)*h*Z)], fill=L, width=int((3.4 if L > 120 else 1.4)*Z))
-    m = np.array(m.resize((T, T), Image.LANCZOS))/255.; Image.fromarray(np.dstack([np.full((T, T), v) for v in col]+[m*alpha]).astype(np.uint8), 'RGBA').save(IMG/name, quality=72, method=6)
-weave((176, 96, 30), 34, 'weave.webp'); weave((255, 190, 90), 34, 'weave-dark.webp')
+# ---- texture: paw prints and bones, seamless
+def paws(col, alpha, name):
+    T = 480; Z = 3; m = Image.new('L', (T*Z*2, T*Z*2), 0); d = ImageDraw.Draw(m)
+    def el(x, y, r, s): d.ellipse([(x-r)*Z, (y-s)*Z, (x+r)*Z, (y+s)*Z], fill=255)
+    def paw(x, y, k, a):
+        c, s = np.cos(np.radians(a)), np.sin(np.radians(a))
+        for u, v, r in ((0, 3, 9), (-5, 7, 6), (5, 7, 6), (-12, -6, 4.4), (-4.5, -13, 4.8), (4.5, -13, 4.8), (12, -6, 4.4)): el(x+(u*c-v*s)*k, y+(u*s+v*c)*k, r*k, r*k)
+    def bone(x, y, k, a):
+        c, s = np.cos(np.radians(a)), np.sin(np.radians(a)); P = lambda u, v: (x+(u*c-v*s)*k, y+(u*s+v*c)*k)
+        d.line([tuple(q*Z for q in P(-13, 0)), tuple(q*Z for q in P(13, 0))], fill=255, width=int(7*k*Z))
+        for u in (-14, 14):
+            for v in (-4.6, 4.6): el(*P(u, v), 5.4*k, 5.4*k)
+    items = [(paw, 60, 70, 1.1, 24), (bone, 190, 50, .8, -28), (paw, 315, 95, .8, -30), (paw, 420, 45, 1., 12), (paw, 130, 185, .8, -14), (bone, 395, 195, .9, 36), (paw, 250, 215, 1.15, 30), (paw, 55, 300, .9, -34), (bone, 165, 330, .85, 18), (paw, 330, 325, .95, -10), (paw, 440, 370, .8, 28), (paw, 230, 430, .85, -24), (bone, 60, 430, .8, -40), (paw, 355, 445, 1., 16)]
+    for f, x, y, k, a in items:
+        for ox in (0, T):
+            for oy in (0, T): f(x+ox, y+oy, k, a)
+    A = np.array(m)/255.; n = T*Z; A = np.maximum(np.maximum(A[:n, :n], A[n:, :n]), np.maximum(A[:n, n:], A[n:, n:]))
+    A = np.array(Image.fromarray((A*255).astype(np.uint8)).resize((T, T), Image.LANCZOS))/255.; Image.fromarray(np.dstack([np.full((T, T), v) for v in col]+[A*alpha]).astype(np.uint8), 'RGBA').save(IMG/name, quality=72, method=6)
+paws((176, 96, 30), 22, 'paws.webp'); paws((255, 190, 90), 20, 'paws-dark.webp')
 # ---- the logo's ox as one outline (used in the drawings): navy shape on the red field, left side
 x0, y0, x1, y1 = [int(v*K) for v in (440, 795, 742, 1064)]; ox = (rgb[y0:y1, x0:x1].sum(2) < 200).astype(np.uint8); ox[:, int((735-440)*K):] = 0
 n, lab, stat, _ = cv2.connectedComponentsWithStats(ox); ox = (lab == lab[int((910-795)*K), int((560-440)*K)]).astype(np.uint8)
@@ -76,5 +85,5 @@ if len(sys.argv) > 1:
     for f in ('dog', 'dog-body', 'dog-head', 'stalk'): i = Image.open(IMG/f'{f}.webp').convert('RGBA'); i = i.resize((int(i.width*600/i.height), 600)); P.alpha_composite(i, (x, 10)); x += i.width+10
     x = 10
     for f in ('icon-512', 'icon-maskable-512', 'icon-192', 'favicon-32'): i = Image.open(ICO/f'{f}.png').convert('RGBA'); P.alpha_composite(i, (x, 640)); x += i.width+10
-    for f, k in (('weave', '#fdf6ea'), ('weave-dark', '#0d1f35')): i = Image.open(IMG/f'{f}.webp').convert('RGBA').resize((420, 420)); z = Image.new('RGBA', i.size, k); z.alpha_composite(i); P.alpha_composite(z, (x, 640)); x += 430
+    for f, k in (('paws', '#fdf6ea'), ('paws-dark', '#0d1f35')): i = Image.open(IMG/f'{f}.webp').convert('RGBA').resize((420, 420)); z = Image.new('RGBA', i.size, k); z.alpha_composite(i); P.alpha_composite(z, (x, 640)); x += 430
     P.convert('RGB').save(sys.argv[1])

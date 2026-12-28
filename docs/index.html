@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/app.css?v=2">
+  <link rel="stylesheet" href="css/app.css?v=4">
   <script>
     (function () {
       try {
@@ -29,7 +29,7 @@
   </script>
 </head>
 <body>
-  <!-- ===== animated splash: dawn over the mahangu, the cattle walk out, the dog runs in and lifts its head ===== -->
+  <!-- ===== animated splash: dawn, the dog runs in and lifts its head, and its family trots past; two cows graze far away ===== -->
   <div id="splash" role="img" aria-label="Aakwanambwa Family Tree is loading">
     <div class="sp-sky"></div>
     <div class="sp-stars"></div>
@@ -37,38 +37,11 @@
     <div class="sp-cloud c1"></div><div class="sp-cloud c2"></div>
     <div class="sp-hills"></div>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="sp-ox" viewBox="0 0 300 264" overflow="visible"><g class="far"><g transform="translate(70,192)"><path class="lg lg2" d="M-10,-12H10C11,14 7,26 7,40L9,66H-7C-8,44 -11,20 -10,-12Z"/></g><g transform="translate(210,194)"><path class="lg lg1" d="M-10,-12H10C11,14 7,26 7,40L9,66H-7C-8,44 -11,20 -10,-12Z"/></g></g><path d="M15,130C4,150 5,178 8,200L2,216L13,211C15,182 13,160 21,142Z"/><path d="M14,129L20,123 30,117 46,113 65,113 90,116 99,119 142,117 177,104 184,103 195,107 203,101 214,95 206,93 197,89 191,83 186,75 183,65 184,30 180,19 174,11 175,10 183,15 191,26 194,38 195,57 199,67 209,75 222,80 225,80 233,77 240,77 244,79 256,79 276,72 283,66 287,59 287,51 283,39 272,26 277,27 285,33 295,45 298,60 295,77 286,85 265,97 277,97 287,101 286,106 281,111 273,114 267,114 281,131 281,141 273,148 255,151 249,159 237,165 229,185 222,200C196,212 168,213 148,209C120,204 100,196 84,193C60,197 40,200 26,190C13,170 9,148 14,129Z"/><g transform="translate(36,190)"><path class="lg lg1" d="M-10,-12H10C11,14 7,26 7,40L9,66H-7C-8,44 -11,20 -10,-12Z"/></g><g transform="translate(180,194)"><path class="lg lg2" d="M-10,-12H10C11,14 7,26 7,40L9,66H-7C-8,44 -11,20 -10,-12Z"/></g></symbol></svg>
-    <div class="sp-cattle" aria-hidden="true"><svg class="o1"><use href="#sp-ox"/></svg><svg class="o2"><use href="#sp-ox"/></svg><svg class="o3"><use href="#sp-ox"/></svg><svg class="o4"><use href="#sp-ox"/></svg><svg class="o5"><use href="#sp-ox"/></svg></div>
-    <canvas id="sp-field" aria-hidden="true"></canvas>
-    <div class="sp-run" aria-hidden="true"><svg viewBox="0 0 240 150"><g class="rb"><g class="far"><g transform="translate(72,76)"><g class="hl b"><path d="M-16,-14C-17,8 -7,20 -4,31L5,31C8,18 16,8 15,-10Z"/><g transform="translate(0,30)"><path class="hk b" d="M-4.5,-2L5,-1C2,8 -4,12 -4,19L0,28L10,32L-3,34C-9,25 -12,14 -4.5,-2Z"/></g></g></g><g transform="translate(152,78)"><g class="fl b"><path d="M-10,-10C-9,10 -5,22 -4,31L4,31C6,20 10,8 10,-10Z"/><g transform="translate(0,30)"><path class="fk b" d="M-4.5,-2L4.5,-2C4,10 3,18 4,24L12,29L1,31C-3,22 -4,10 -4.5,-2Z"/></g></g></g></g><path class="tail" d="M54,66C40,62 26,50 10,54C22,42 44,48 60,56Z"/>
-      <path d="M50,63C62,52 84,52 104,56C124,58 140,52 152,42C160,34 168,24 176,18C180,12 190,9 198,12C203,14 206,18 208,22L226,27C231,29 231,36 226,38L212,41C205,43 200,46 196,50C188,60 184,70 176,81C169,93 158,98 146,97C130,95 116,85 102,80C92,77 84,82 76,89C64,96 46,91 44,79C43,71 45,67 50,63Z"/><path class="er" d="M190,15C180,13 168,20 161,33C168,41 183,37 191,26Z"/><g transform="translate(62,76)"><g class="hl a"><path d="M-16,-14C-17,8 -7,20 -4,31L5,31C8,18 16,8 15,-10Z"/><g transform="translate(0,30)"><path class="hk a" d="M-4.5,-2L5,-1C2,8 -4,12 -4,19L0,28L10,32L-3,34C-9,25 -12,14 -4.5,-2Z"/></g></g></g><g transform="translate(161,79)"><g class="fl a"><path d="M-10,-10C-9,10 -5,22 -4,31L4,31C6,20 10,8 10,-10Z"/><g transform="translate(0,30)"><path class="fk a" d="M-4.5,-2L4.5,-2C4,10 3,18 4,24L12,29L1,31C-3,22 -4,10 -4.5,-2Z"/></g></g></g></g></svg></div>
-    <script>
-      /* the mahangu field: every stalk bends in the same travelling wind, parts where the dog runs, and ripens from green to gold */
-      (function () {
-        var cv = document.getElementById('sp-field'), c = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)').matches, t0 = performance.now(), W, H, D, st = [];
-        function size() {
-          D = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight * .36; cv.width = W * D; cv.height = H * D; st = [];
-          for (var row = 0; row < 3; row++) for (var gap = [15, 21, 30][row] * Math.max(.8, Math.min(1.25, W / 900)), x = -20; x < W + 20; x += gap) { var r = Math.sin(x * 12.9898 + row * 78.2) * 43758.5; r -= Math.floor(r); st.push({ x: x + r * gap * .7, h: H * (.42 + row * .1 + r * .2), row: row, r: r }); }
-        }
-        function mix(a, b, k) { return 'rgb(' + a.map(function (v, i) { return Math.round(v + (b[i] - v) * k); }).join(',') + ')'; }
-        function draw(now) {
-          var t = still ? 5 : (now - t0) / 1000, ripe = Math.max(0, Math.min(1, (t - 1.5) / 2)), run = still ? -1 : (t - .75) / 1.35, dog = -.2 * W + run * W * .72;
-          c.setTransform(D, 0, 0, D, 0, 0); c.clearRect(0, 0, W, H);
-          st.forEach(function (s) {
-            var k = 1 - s.row * .0, wind = still ? .06 : (Math.sin(t * 1.9 - s.x * .009 + s.row) * .09 + Math.sin(t * 4.3 - s.x * .03) * .03 + .05), dx = s.x - dog, push = run > 0 && run < 1.5 ? Math.exp(-dx * dx / 5000) * (dx > 0 ? .55 : -.4) * (run > 1 ? (1.5 - run) * 2 : 1) : 0;
-            var up = Math.min(1, Math.max(0, t * 1.4 - s.r * .5)); up = up * (2 - up); var h = s.h * up, bend = (wind + push) * h, x1 = s.x + bend, y0 = H + 4, y1 = H - h, ear = H * .15 * (.8 + s.r * .4) * k;
-            c.lineCap = 'round'; c.strokeStyle = mix([[30, 52, 54], [22, 40, 48], [12, 28, 44]][s.row], [[96, 70, 26], [60, 46, 26], [18, 32, 48]][s.row], ripe); c.lineWidth = 1.6 + s.row * .8;
-            c.beginPath(); c.moveTo(s.x, y0); c.quadraticCurveTo(s.x + bend * .2, H - h * .55, x1, y1); c.stroke();
-            c.lineWidth = 2 + s.row * .7; c.beginPath(); c.moveTo(s.x + bend * .12, H - h * .4); c.quadraticCurveTo(s.x + bend * .3 + 14, H - h * .62, s.x + bend * .4 + 26 * (s.r > .5 ? 1 : -1), H - h * .5); c.stroke();
-            var a = Math.atan2(bend * 1.3, h); c.save(); c.translate(x1, y1); c.rotate(a);
-            c.fillStyle = mix([[66, 92, 58], [52, 78, 54], [36, 60, 56]][s.row], [[214, 128, 22], [240, 156, 30], [255, 184, 52]][s.row], ripe); c.beginPath(); c.ellipse(0, -ear * .5, ear * .13 + 1.4, ear * .56, 0, 0, 7); c.fill();
-            if (s.row > 0) { c.fillStyle = 'rgba(255,232,160,' + (.15 + ripe * .5) + ')'; for (var i = 0; i < 6; i++) { c.beginPath(); c.arc((i % 2 ? 1 : -1) * ear * .05, -ear * (.1 + i * .155), 1 + s.row * .35, 0, 7); c.fill(); } }
-            c.restore();
-          });
-          if (!still && document.getElementById('sp-field')) requestAnimationFrame(draw);
-        }
-        size(); addEventListener('resize', function () { if (document.getElementById('sp-field')) { size(); if (still) draw(0); } }); still ? draw(0) : requestAnimationFrame(draw);
-      })();
-    </script>
+    <div class="sp-cattle" aria-hidden="true"><svg class="o1"><use href="#sp-ox"/></svg><svg class="o2"><use href="#sp-ox"/></svg></div>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="sp-dog" class="sp-dog" viewBox="0 0 240 150" overflow="visible"><g class="rb"><g class="far"><g transform="translate(72,76)"><g class="hl b"><path d="M-16,-14C-17,8 -7,20 -4,31L5,31C8,18 16,8 15,-10Z"/><g transform="translate(0,30)"><path class="hk b" d="M-4.5,-2L5,-1C2,8 -4,12 -4,19L0,28L10,32L-3,34C-9,25 -12,14 -4.5,-2Z"/></g></g></g><g transform="translate(152,78)"><g class="fl b"><path d="M-10,-10C-9,10 -5,22 -4,31L4,31C6,20 10,8 10,-10Z"/><g transform="translate(0,30)"><path class="fk b" d="M-4.5,-2L4.5,-2C4,10 3,18 4,24L12,29L1,31C-3,22 -4,10 -4.5,-2Z"/></g></g></g></g><path class="tail" d="M54,66C40,62 26,50 10,54C22,42 44,48 60,56Z"/><path d="M50,63C62,52 84,52 104,56C124,58 140,52 152,42C160,34 168,24 176,18C180,12 190,9 198,12C203,14 206,18 208,22L226,27C231,29 231,36 226,38L212,41C205,43 200,46 196,50C188,60 184,70 176,81C169,93 158,98 146,97C130,95 116,85 102,80C92,77 84,82 76,89C64,96 46,91 44,79C43,71 45,67 50,63Z"/><path class="er" d="M190,15C180,13 168,20 161,33C168,41 183,37 191,26Z"/><g transform="translate(62,76)"><g class="hl a"><path d="M-16,-14C-17,8 -7,20 -4,31L5,31C8,18 16,8 15,-10Z"/><g transform="translate(0,30)"><path class="hk a" d="M-4.5,-2L5,-1C2,8 -4,12 -4,19L0,28L10,32L-3,34C-9,25 -12,14 -4.5,-2Z"/></g></g></g><g transform="translate(161,79)"><g class="fl a"><path d="M-10,-10C-9,10 -5,22 -4,31L4,31C6,20 10,8 10,-10Z"/><g transform="translate(0,30)"><path class="fk a" d="M-4.5,-2L4.5,-2C4,10 3,18 4,24L12,29L1,31C-3,22 -4,10 -4.5,-2Z"/></g></g></g></g></symbol></svg>
+    <div class="sp-run" aria-hidden="true"><svg viewBox="0 0 240 150"><use href="#sp-dog"/></svg></div>
+    <div class="sp-trail" aria-hidden="true"></div>
+    <div class="sp-pack" aria-hidden="true"><svg class="p5"><use href="#sp-dog"/></svg><svg class="p4"><use href="#sp-dog"/></svg><svg class="p3"><use href="#sp-dog"/></svg><svg class="p2"><use href="#sp-dog"/></svg><svg class="p1"><use href="#sp-dog"/></svg></div>
     <div class="splash-inner">
       <div class="sp-logo-wrap">
         <div class="splash-logo" aria-hidden="true"><img class="d-stalk l" src="img/stalk.webp" alt=""><img class="d-stalk r" src="img/stalk.webp" alt=""><img class="d-body" src="img/dog-body.webp" alt="" width="1000" height="1209"><img class="d-head" src="img/dog-head.webp" alt=""></div>
@@ -145,7 +118,7 @@
         </div>
         <nav class="crumbs" id="crumbs" aria-label="Lineage of the selected person"></nav>
         <div class="tree-wrap" id="tree-wrap">
-          <svg id="tree" role="group" aria-label="Family tree: every relative is a dog with their own coat, ears and markings, on stalks of mahangu. Drag to move, pinch or scroll to zoom."></svg>
+          <svg id="tree" role="group" aria-label="Family tree: every relative is a dog with their own coat, ears and markings, joined by trails of paw prints. Drag to move, pinch or scroll to zoom."></svg>
           <div class="tree-tools" role="toolbar" aria-label="Tree tools">
             <button id="tree-full" class="t-btn" aria-pressed="false" title="Show the tree on the whole screen"><svg class="ico" aria-hidden="true"><use href="#i-full"/></svg><span>Full screen</span></button>
             <button id="expand-all" class="t-btn" title="Open every branch of the tree"><svg class="ico" aria-hidden="true"><use href="#i-expand"/></svg><span>Expand all</span></button>
@@ -272,6 +245,6 @@
   </svg>
 
   <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-  <script type="module" src="js/app.js?v=2"></script>
+  <script type="module" src="js/app.js?v=4"></script>
 </body>
 </html>

@@ -140,7 +140,7 @@ share your skills, find relatives who can help, chat, and organise family events
 <h2>3 · Use the app</h2>
 <ul>
 <li><strong>Overview</strong>: family numbers and charts, who is online.</li>
-<li><strong>Family tree</strong>: grown like a field of mahangu, where every relative is a dog. Tap a dog to see that person’s children; drag to move; pinch or <span class="ui">+</span>/<span class="ui">−</span> to zoom.</li>
+<li><strong>Family tree</strong>: one big pack, where every relative is a dog and trails of paw prints join parents to children. Tap a dog to see that person’s children; drag to move; pinch or <span class="ui">+</span>/<span class="ui">−</span> to zoom.</li>
 <li><strong>Add child</strong>: open your own name → <span class="ui">Add child</span>.</li>
 <li><strong>My profile</strong>: your work, skills, business, and whether you can help.</li>
 <li><strong>People</strong>: find a plumber, a teacher, a pharmacy, or someone looking for work.</li>
@@ -227,7 +227,7 @@ While you wait, the yellow bar at the top says your request is waiting. If it ta
 
 <h2>7 · The family tree</h2>
 <div class="grid2"><div>
-<p>The tree grows like a <strong>field of mahangu at sunrise</strong>: the oldest ancestor stands at the bottom beside the homestead and the cattle, and each generation grows upward along mahangu stalks. Every <strong>dog is a person</strong>, with a name card underneath. No two have the same coat, ears and markings, and the beads on the collar show the generation’s colour. Elders have grey muzzles, and the youngest are puppies.</p>
+<p>The family is <strong>one big pack at sunrise</strong>: the oldest ancestor stands at the bottom by the den, with a dog family and its puppies, and trails of paw prints lead up to each new generation. Every <strong>dog is a person</strong>, with a name card underneath. No two have the same coat, ears and markings, and the beads on the collar show the generation’s colour. Elders have grey muzzles, and the youngest are puppies.</p>
 <ul><li><strong>Tap</strong> a dog or a name to open that person and show their children. A gold number shows how many children are folded away.</li>
 <li><strong>Drag</strong> to move around; <strong>pinch</strong> or use <span class="ui">+</span>/<span class="ui">−</span> to zoom.</li>
 <li>Generations are counted from the oldest known ancestor. When an older ancestor is added, every generation number moves up by one.</li>
@@ -236,7 +236,7 @@ While you wait, the yellow bar at the top says your request is waiting. If it ta
 <li><strong>Outline</strong> (next to Tree) shows the same family as an indented list, easy for reading and for screen readers.</li>
 <li><strong>Search</strong> (top) finds anyone by name.</li>
 <li>Relatives who have passed away appear in <strong>grey</strong> with a dark card and a † sign.</li></ul>
-</div><div>{fig('phone-tree.png', 'The family tree: every relative is a dog, on stalks of mahangu', 'tall')}</div></div>
+</div><div>{fig('phone-tree.png', 'The family tree: every relative is a dog, joined by trails of paw prints', 'tall')}</div></div>
 <div class="grid2">{fig('search.png', 'Search for any name')}{fig('memorial.png', 'Remembering relatives who have passed away')}</div>
 
 <h3>Everyone in one generation, and printing</h3>

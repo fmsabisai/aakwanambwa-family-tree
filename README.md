@@ -1,6 +1,6 @@
 # Aakwanambwa Family Tree
 
-The family tree and family network of the Aakwanambwa, the clan of the dog: faithful, hard-working people of mahangu and cattle. Every relative is a dog with their own coat, ears and markings, in a tree of mahangu stalks that grows upward from the homestead of the oldest known ancestor at sunrise. The app also has member profiles and skills, chat, events and volunteering. It runs on Firebase and installs on Android, iPhone, iPad and computers.
+The family tree and family network of the Aakwanambwa, the clan of the dog: faithful, hard-working people. Every relative is a dog with their own coat, ears and markings, joined by trails of paw prints that lead upward from the den of the oldest known ancestor at sunrise. The app also has member profiles and skills, chat, events and volunteering. It runs on Firebase and installs on Android, iPhone, iPad and computers.
 
 - **Open the app:** https://aakwanambwa-family-tree.web.app
 - **Guides & Android app (download page):** https://aakwanambwa-family-tree.web.app/guide/
@@ -45,8 +45,8 @@ The family tree and family network of the Aakwanambwa, the clan of the dog: fait
 | `docs/` | The web app (served by Firebase Hosting and GitHub Pages) |
 | `docs/js/app.js` | The whole app |
 | `docs/js/firebase-config.js` | Firebase web config and the photo gateway URL |
-| `docs/css/app.css` | The dog clan theme (midnight navy, sunset, mahangu gold) and the opening scene |
-| `docs/icons/`, `docs/img/` | App icons, the dog in layers for the opening scene, the mahangu stalk, the logo and the woven-basket texture |
+| `docs/css/app.css` | The dog clan theme (midnight navy, sunset, gold) and the opening scene |
+| `docs/icons/`, `docs/img/` | App icons, the dog in layers for the opening scene, the logo and its side plant, and the paw-print texture |
 | `firestore.rules` | Security rules |
 | `apps-script/Code.gs` | Photo gateway (Google Apps Script to a private Drive folder) |
 | `scripts/make_logo.py` | Makes all icons and layers from the family logo |

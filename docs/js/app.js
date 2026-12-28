@@ -120,24 +120,24 @@ $('#text-dec').onclick = () => bumpScale(-1);
 $('#contrast').onclick = () => { S.settings.hc = !S.settings.hc; saveSettings(); applySettings(); toast(S.settings.hc ? 'High contrast on' : 'High contrast off'); };
 
 /* ================= the clan of the dog: family tree (D3, pan + zoom) =================
-   The family grows like a field of mahangu from the homestead of the oldest known ancestor. Every relative is a dog
-   with their own coat, ears and markings, drawn from their own id, so nobody looks quite like anybody else.
-   Elders have grey muzzles; the youngest are puppies. Branches are mahangu stalks with leaves, and every tip of the
-   tree carries ripe heads of grain. The beads on each collar show the generation's colour. */
+   The family is a pack. The oldest known ancestor stands by the den, and from there trails of paw prints lead up to the
+   children. Every relative is a dog with their own coat, ears and markings, drawn from their own id, so nobody looks
+   quite like anybody else. Elders have grey muzzles; the youngest are puppies. A golden paw shines behind every relative
+   at the tip of the tree. The beads on each collar show the generation's colour. */
 const svg = d3.select('#tree');
-// one head of mahangu, drawn once and reused: base at 0,0, tip at 0,-100
-const SPIKE = (() => {
-  let g = ''; for (let r = 0; r < 15; r++) { const y = -13 - r * 5.6, w = 8.6 * Math.sqrt(Math.max(.06, 1 - Math.pow(Math.abs(r - 5.2) / 10.6, 2.4))), n = r % 2 ? 4 : 5;
-    for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * (2 * w / n); g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.75" fill="${['#ffcf5a', '#f5a31c', '#ffba35', '#e88d10'][(r * 3 + i * 5) % 4]}"/>`; } }
-  return `<path d="M0,0V-14" stroke="#8d8f34" stroke-width="3.4"/><path d="M0,-6C-13,-14 -12,-66 0,-100C12,-66 13,-14 0,-6Z" fill="#8a4d06"/>${g}`;
-})();
+// the golden paw behind the youngest: four toes that fan out over the head, drawn once and reused (0,0 = middle of the paw)
+const BIG_PAW = [[-47, -8, -36], [-19, -37, -11], [19, -37, 11], [47, -8, 36]].map(([x, y, a]) => `<g transform="translate(${x},${y}) rotate(${a})"><ellipse rx="14" ry="20" fill="#f5a31c"/><ellipse cy="-3" rx="9" ry="13.5" fill="#ffc95c"/></g>`).join('');
+// a dog seen from the side, feet at y = 138; coat = currentColor
+const SIDE_DOG = '<g><g class="far"><g transform="translate(72,76)"><g><path d="M-16,-14C-17,8 -7,20 -4,31L5,31C8,18 16,8 15,-10Z"/><g transform="translate(0,30)"><path d="M-4.5,-2L5,-1C2,8 -4,12 -4,19L0,28L10,32L-3,34C-9,25 -12,14 -4.5,-2Z"/></g></g></g><g transform="translate(152,78)"><g><path d="M-10,-10C-9,10 -5,22 -4,31L4,31C6,20 10,8 10,-10Z"/><g transform="translate(0,30)"><path d="M-4.5,-2L4.5,-2C4,10 3,18 4,24L12,29L1,31C-3,22 -4,10 -4.5,-2Z"/></g></g></g></g><path d="M54,66C40,62 26,50 10,54C22,42 44,48 60,56Z"/><path d="M50,63C62,52 84,52 104,56C124,58 140,52 152,42C160,34 168,24 176,18C180,12 190,9 198,12C203,14 206,18 208,22L226,27C231,29 231,36 226,38L212,41C205,43 200,46 196,50C188,60 184,70 176,81C169,93 158,98 146,97C130,95 116,85 102,80C92,77 84,82 76,89C64,96 46,91 44,79C43,71 45,67 50,63Z"/><path fill="var(--er)" d="M190,15C180,13 168,20 161,33C168,41 183,37 191,26Z"/><g transform="translate(62,76)"><g><path d="M-16,-14C-17,8 -7,20 -4,31L5,31C8,18 16,8 15,-10Z"/><g transform="translate(0,30)"><path d="M-4.5,-2L5,-1C2,8 -4,12 -4,19L0,28L10,32L-3,34C-9,25 -12,14 -4.5,-2Z"/></g></g></g><g transform="translate(161,79)"><g><path d="M-10,-10C-9,10 -5,22 -4,31L4,31C6,20 10,8 10,-10Z"/><g transform="translate(0,30)"><path d="M-4.5,-2L4.5,-2C4,10 3,18 4,24L12,29L1,31C-3,22 -4,10 -4.5,-2Z"/></g></g></g></g>';
+const sideDog = (x, y, k, coat, ear, flip = 1) => `<g transform="translate(${x},${y}) scale(${k * flip},${k}) translate(-115,-138)" style="fill:${coat};--er:${ear}">${SIDE_DOG}<path d="M160,34L176,52" stroke="#c4221a" stroke-width="6" stroke-linecap="round"/></g>`;
+const BONE = 'M-5,-1.4C-8,-5 -11,-2 -9,0C-11,2 -8,5 -5,1.4H5C8,5 11,2 9,0C11,-2 8,-5 5,-1.4Z';
 svg.append('defs').html(`
   <radialGradient id="zGlow"><stop offset="0" stop-color="#ffc65a" stop-opacity=".95"/><stop offset=".6" stop-color="#ff9a3c" stop-opacity=".4"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient>
   <radialGradient id="zSand" cy=".25" r=".8"><stop offset="0" stop-color="#eebd80"/><stop offset="1" stop-color="#b4703a"/></radialGradient>
   <linearGradient id="dShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#0d1f35" stop-opacity=".3"/></linearGradient>
   <linearGradient id="dEar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1f35" stop-opacity=".08"/><stop offset="1" stop-color="#0d1f35" stop-opacity=".5"/></linearGradient>
-  <linearGradient id="thatch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a24"/><stop offset="1" stop-color="#d79a4a"/></linearGradient>
-  <g id="mspike">${SPIKE}</g>
+  <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a3261f"/><stop offset="1" stop-color="#d9481c"/></linearGradient>
+  <g id="bigpaw">${BIG_PAW}</g>
   <clipPath id="avClip" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath>`);
 function hashStr(s) { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 function rng(seed) { let a = seed || 1; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -170,12 +170,6 @@ function bodyOf(id) {
   if (!kids && g >= 3 && g >= deep - 1) return { k: .84, grey: 0, pup: true };
   return { k: g === 0 ? 1.2 : g === 1 ? 1.12 : g === 2 ? 1.05 : 1, grey: g === 0 ? .85 : g === 1 ? .55 : 0, pup: false };
 }
-// ---- the ripe heads of mahangu behind each tip of the tree: [x, y, tilt, size] ----
-const crownCache = new Map();
-function crownFor(id) {
-  if (crownCache.has(id)) return crownCache.get(id);
-  const r = rng(hashStr('crown' + id)), out = [[-34, 4, -27], [34, 4, 27], [-17, -4, -11], [18, -4, 12]].slice(0, r() < .35 ? 3 : 4).map(([x, y, a]) => [x + r() * 5 - 2.5, y, a + r() * 9 - 4.5, .78 + r() * .24]); crownCache.set(id, out); return out;
-}
 const OX = '<path d="M14,129L20,123 30,117 46,113 65,113 90,116 99,119 142,117 177,104 184,103 195,107 203,101 214,95 206,93 197,89 191,83 186,75 183,65 184,30 180,19 174,11 175,10 183,15 191,26 194,38 195,57 199,67 209,75 222,80 225,80 233,77 240,77 244,79 256,79 276,72 283,66 287,59 287,51 283,39 272,26 277,27 285,33 295,45 298,60 295,77 286,85 265,97 277,97 287,101 286,106 281,111 273,114 267,114 281,131 281,141 273,148 255,151 249,159 237,165 229,185 222,200C196,212 168,213 148,209C120,204 100,196 84,193C60,197 40,200 26,190C13,170 9,148 14,129Z"/><path d="M15,130C4,150 5,178 8,200L2,216L13,211C15,182 13,160 21,142Z"/><path d="M-10,-12H10C11,14 7,26 7,40L9,66H-7C-8,44 -11,20 -10,-12Z" transform="translate(36,192)"/><path d="M-10,-12H10C11,14 7,26 7,40L9,66H-7C-8,44 -11,20 -10,-12Z" transform="translate(70,194)"/><path d="M-10,-12H10C11,14 7,26 7,40L9,66H-7C-8,44 -11,20 -10,-12Z" transform="translate(178,196)"/><path d="M-10,-12H10C11,14 7,26 7,40L9,66H-7C-8,44 -11,20 -10,-12Z" transform="translate(210,196)"/>';   // the ox of the family logo, standing
 const gRoot = svg.append('g');
 const gSoil = gRoot.append('g').attr('class', 'soil');
@@ -204,7 +198,7 @@ function splitName(name, max) {
 const headTop = p => { const { ST, HH, s } = dims(); return { x: p.x, y: p.y - ST - HH + 10 * s }; };
 function stemPts(a, b) { const t = headTop(a), m = (t.y + b.y) / 2; return [t, { x: t.x, y: m }, { x: b.x, y: m }, b]; }
 const stemPath = (a, b) => { const [p0, p1, p2, p3] = stemPts(a, b); return `M${p0.x},${p0.y}C${p1.x},${p1.y} ${p2.x},${p2.y} ${p3.x},${p3.y}`; };
-const stemW = d => Math.max(4.5, 11 - d.target.depth * 1.5) * +S.settings.scale;
+const stemW = d => Math.max(10, 15 - d.target.depth * 1.2) * +S.settings.scale;
 const scrPos = d => ({ x: d.x, y: -d.y });
 
 function update(sourceId, animate = true) { drawTree(sourceId, animate); scheduleTreeSave(); }
@@ -221,31 +215,33 @@ function drawTree(sourceId, animate = true) {
   const hiSet = new Set(S.selected ? [...ancestors(S.selected), S.selected] : []);
   const from = d => S.pos.get(d.source.data) || srcOld || scrPos(d.source);
 
-  // the homestead under the family root: earth, huts, a palisade, cattle, grass, a trail of paw prints and roots reaching down
+  // the den under the family root: kennels, a mother and father with their puppies, a bowl and bones, and one cow far behind
   gSoil.selectAll('*').remove();
   const tufts = [-300, -168, -118, 122, 172, 306].map((x, i) => `M${x},0 l${-6 + i % 2 * 3},-18 M${x + 5},0 l2,-24 M${x + 10},0 l${7 - i % 3},-16`).join(' ');
   const trail = [-172, -128, -84, 84, 128, 172].map((x, i) => pawPrint(x, (i % 2 ? 9 : -1), 6.2, 90)).join('');
-  const hut = (x, y, k) => `<g transform="translate(${x},${y}) scale(${k})"><path d="M-30,0V-34H30V0Z" fill="#c98a52"/><path d="M-30,-12L-22,-20L-14,-12L-6,-20L2,-12L10,-20L18,-12L26,-20L30,-16" fill="none" stroke="#8e2a12" stroke-width="2.4"/><path d="M-9,0V-24Q0,-31 9,-24V0Z" fill="#0d1f35"/><path d="M-44,-30Q-14,-52 0,-82Q14,-52 44,-30Q0,-22 -44,-30Z" fill="url(#thatch)"/><path d="M-26,-32L-4,-70M-10,-30L-1,-70M10,-30L1,-70M26,-32L4,-70" stroke="#7a4a1a" stroke-width="1.6" opacity=".55"/></g>`;
+  const kennel = (x, y, k) => `<g transform="translate(${x},${y}) scale(${k})"><path d="M-32,0V-36L0,-62L32,-36V0Z" fill="#c98a52"/><path d="M-32,-12H32M-32,-24H32" stroke="#8a5426" stroke-width="1.6" opacity=".6"/><path d="M-14,0V-19A14,14 0 0 1 14,-19V0Z" fill="#0d1f35"/><path d="M-42,-31L0,-67L42,-31L36,-25L0,-56L-36,-25Z" fill="url(#roof)"/><path d="${BONE}" transform="translate(0,-42) scale(.95)" fill="#fff3dc"/></g>`;
   const fence = (a, b) => { let d = ''; for (let x = a, i = 0; x <= b; x += 6.5, i++) d += `M${x},0l${i % 3 - 1},${-20 - (i * 7) % 8}`; return `<path class="fence" d="${d}"/><path class="fence rail" d="M${a - 2},-10H${b + 2}"/>`; };
   gSoil.attr('transform', `translate(0,${LY + LH + 26 * s})`).html(`
     <path class="root-line" d="M0,0 C-20,30 -70,40 -110,80 M0,0 C10,40 -10,70 0,120 M0,0 C25,30 70,45 120,70 M-40,30 C-60,50 -55,75 -75,95 M45,32 C60,55 80,60 95,95" transform="scale(${s})"/>
-    <g class="home" transform="scale(${s})">${hut(-268, -8, .92)}${hut(-206, -12, .68)}${fence(-352, -302)}${fence(-182, -132)}${fence(224, 262)}
-      <g class="ox" transform="translate(196,-86) scale(.33)">${OX}</g><g class="ox" transform="translate(344,-62) scale(-.24,.24)">${OX}</g></g>
+    <g class="home" transform="scale(${s})">${kennel(-300, -8, .9)}${kennel(-236, -13, .62)}${fence(-366, -334)}${fence(262, 316)}
+      <g class="ox" transform="translate(352,-31) scale(-.11,.11)">${OX}</g></g>
     <ellipse class="mound" cx="0" cy="0" rx="${360 * s}" ry="${32 * s}" fill="url(#zSand)"/>
     <ellipse cx="0" cy="${-7 * s}" rx="${225 * s}" ry="${11 * s}" fill="#ffd9a0" opacity=".55"/>
     <g class="trail" transform="scale(${s})">${trail}</g>
+    <g class="pack" transform="scale(${s})">${sideDog(-176, 4, .4, '#c4661f', '#7a3410')}${sideDog(178, 4, .42, '#6a4630', '#3f2716', -1)}${sideDog(234, 9, .22, '#d98a4a', '#8a4a1c', -1)}${sideDog(270, 5, .2, '#c4661f', '#7a3410', -1)}${sideDog(-232, 10, .21, '#e7c08c', '#a8652c')}
+      <path d="M-134,14L-130,3H-110L-106,14Z" fill="#c4221a"/><ellipse cx="-120" cy="3" rx="10" ry="2.6" fill="#7a3410"/><path d="${BONE}" transform="translate(132,14) rotate(-14)" fill="#fff3dc" stroke="#b98a5a" stroke-width=".8"/></g>
     <path class="grass" d="${tufts}" transform="scale(${s}) translate(0,-4)"/>`);
 
-  // ripe mahangu over every tip of the tree
+  // a golden paw behind every tip of the tree
   const crown = gCrown.selectAll('g.crown').data(nodes.filter(d => !d.children), d => d.data);
   const crownIn = crown.enter().append('g').attr('class', 'crown').attr('opacity', 0)
     .attr('transform', d => { const o = (d.parent && S.pos.get(d.parent.data)) || srcOld || scrPos(d); return `translate(${o.x},${o.y}) scale(.1)`; });
-  crownIn.each(function (d) { const g = d3.select(this).append('g').attr('class', 'sheaf').style('animation-delay', (-(hashStr(d.data) % 40) / 10) + 's'); crownFor(d.data).forEach(([x, y, a, k]) => g.append('use').attr('href', '#mspike').attr('transform', `translate(${x},${y}) rotate(${a}) scale(${k})`)); });
+  crownIn.each(function (d) { const g = d3.select(this).append('g').attr('class', 'halo').style('animation-delay', (-(hashStr(d.data) % 40) / 10) + 's'); g.append('use').attr('href', '#bigpaw'); });
   crown.merge(crownIn).classed('mem', d => isDead(d.data)).transition().duration(dur * 1.15).ease(d3.easeCubicOut).attr('opacity', 1)
-    .attr('transform', d => { const q = scrPos(d); return `translate(${q.x},${q.y - ST - 8 * s}) scale(${s})`; });
+    .attr('transform', d => { const q = scrPos(d); return `translate(${q.x},${q.y - ST - 36 * s}) scale(${s})`; });
   crown.exit().transition().duration(dur * .6).attr('opacity', 0).remove();
 
-  // branches are mahangu stalks: a green-gold band with the joints of the stalk on it, and leaves
+  // branches are sandy trails, and paw prints walk along them from parent to child
   const link = gLinks.selectAll('path.stem').data(links, d => d.target.data);
   const linkEnter = link.enter().append('path').attr('class', 'stem').attr('d', d => { const o = from(d); return stemPath(o, o); });
   link.merge(linkEnter)
@@ -257,16 +253,16 @@ function drawTree(sourceId, animate = true) {
   const stripe = gLeaves.selectAll('path.stem-rings').data(links, d => d.target.data);
   const stripeEnter = stripe.enter().append('path').attr('class', 'stem-rings').attr('d', d => { const o = from(d); return stemPath(o, o); });
   stripe.merge(stripeEnter).classed('mem', d => isDead(d.target.data)).classed('hi', d => hiSet.has(d.target.data))
-    .attr('stroke-width', d => stemW(d) - 1.2 * s).attr('stroke-dasharray', `${2 * s} ${25 * s}`)
+    .attr('stroke-width', d => stemW(d) - 3 * s)
     .transition().duration(dur).ease(d3.easeCubicOut).attr('d', d => stemPath(scrPos(d.source), scrPos(d.target)));
   stripe.exit().transition().duration(dur * .8).ease(d3.easeCubicIn).attr('d', () => { const o = src || { x: 0, y: 0 }; return stemPath(o, o); }).remove();
 
-  const blades = links.flatMap(l => [[.3, 1], [.52, -1], [.72, 1]].map(([t, k], i) => ({ l, t, k, key: l.target.data + ':' + i })));
+  const blades = links.flatMap(l => [[.2, 1], [.34, -1], [.48, 1], [.62, -1], [.76, 1], [.9, -1]].map(([t, k], i) => ({ l, t, k, key: l.target.data + ':' + i })));
   const bez = (l, t) => { const [a, b, c, e] = stemPts(scrPos(l.source), scrPos(l.target)), u = 1 - t, q = k => u * u * u * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * c[k] + t * t * t * e[k], v = k => 3 * u * u * (b[k] - a[k]) + 6 * u * t * (c[k] - b[k]) + 3 * t * t * (e[k] - c[k]); return [q('x'), q('y'), Math.atan2(v('y'), v('x')) * 180 / Math.PI]; };
-  const blade = gLeaves.selectAll('path.blade').data(blades, d => d.key), bladeIn = blade.enter().append('path').attr('class', 'blade').attr('d', 'M0,0C10,-9 24,-13 40,-10C27,-6 15,-1 0,0Z').attr('opacity', 0)
+  const blade = gLeaves.selectAll('g.blade').data(blades, d => d.key), bladeIn = blade.enter().append('g').attr('class', 'blade').html(pawPrint(0, 0, 3.1, 90)).attr('opacity', 0)
     .attr('transform', d => { const o = from(d.l); return `translate(${o.x},${o.y}) scale(.1)`; });
   blade.merge(bladeIn).classed('mem', d => isDead(d.l.target.data)).classed('hi', d => hiSet.has(d.l.target.data)).transition().duration(dur * 1.1).ease(d3.easeCubicOut).attr('opacity', 1)
-    .attr('transform', d => { const [x, y, a] = bez(d.l, d.t); return `translate(${x},${y}) rotate(${a}) scale(${s * .8},${s * .8 * d.k})`; });
+    .attr('transform', d => { const [x, y, a] = bez(d.l, d.t); return `translate(${x},${y}) rotate(${a}) translate(0,${2.2 * s * d.k}) scale(${s})`; });
   blade.exit().transition().duration(dur * .5).attr('opacity', 0).remove();
 
   // dogs
@@ -334,7 +330,7 @@ function drawTree(sourceId, animate = true) {
     const b = g.select('.kids-badge').style('display', kids ? null : 'none').attr('transform', `translate(${1.5 * U + 5 * s},${cy0 - .75 * U})`);
     b.select('circle').attr('r', 9.5 * s);
     b.select('text').attr('font-size', (kids > 99 ? 8 : 10) * s).text(open ? '−' : kids);
-    // name card tied to the stalk
+    // name card at the end of the trail
     const L = g.select('.label').attr('transform', `translate(0,${LY})`);
     L.select('.card').attr('x', -LW / 2).attr('y', 0).attr('width', LW).attr('height', LH).attr('rx', LH / 2);
     const ar = LH / 2 - 7 * s, ax = -LW / 2 + LH / 2 + 1 * s, ay = LH / 2;
@@ -386,7 +382,7 @@ setInterval(() => {
   if (reduceMotion || document.hidden || S.view !== 'tree') return;
   const ids = [...S.pos.keys()]; if (ids.length) perk(ids[Math.floor(Math.random() * ids.length)]);
 }, 2400);
-// opening a relative: grains of mahangu fly up and a line of paw prints trots away
+// opening a relative: little bones fly up and a line of paw prints trots away
 function burst(id) {
   if (reduceMotion) return;
   const p = S.pos.get(id); if (!p) return;
@@ -394,12 +390,12 @@ function burst(id) {
   perk(id);
   gFx.append('ellipse').attr('class', 'ripple').attr('cx', p.x).attr('cy', gy).attr('rx', 26 * s).attr('ry', 7 * s).attr('opacity', .9)
     .transition().duration(800).ease(d3.easeCubicOut).attr('rx', 150 * s).attr('ry', 34 * s).attr('opacity', 0).remove();
-  const grain = dead ? ['#ffffff', '#d5d9df', '#aab2bd'] : ['#ffcf5a', '#f5a31c', '#ffba35', '#e8650f'];
-  for (let i = 0; i < 30; i++) {
-    const k = Math.random() * 2 - 1, x = p.x + k * LW * .3, top = gy - (40 + Math.random() * 95 * (1.15 - Math.abs(k))) * s, x1 = x + k * (30 + Math.random() * 60) * s, r = (2 + Math.random() * 2.6) * s;
-    gFx.append('circle').attr('class', 'spark').attr('cx', x).attr('cy', gy).attr('r', r).attr('fill', grain[i % grain.length])
-      .transition().delay(Math.random() * 110).duration(430).ease(d3.easeQuadOut).attr('cx', (x + x1) / 2).attr('cy', top)
-      .transition().duration(620).ease(d3.easeQuadIn).attr('cx', x1).attr('cy', gy + 12 * s).attr('opacity', .15).remove();
+  const tone = dead ? ['#ffffff', '#d5d9df', '#aab2bd'] : ['#ffcf5a', '#f5a31c', '#ffba35', '#e8650f'];
+  for (let i = 0; i < 18; i++) {
+    const k = Math.random() * 2 - 1, x = p.x + k * LW * .3, top = gy - (40 + Math.random() * 95 * (1.15 - Math.abs(k))) * s, x1 = x + k * (30 + Math.random() * 60) * s, k2 = (.6 + Math.random() * .5) * s, a = Math.random() * 180, at = (px, py, t) => `translate(${px},${py}) rotate(${a + t}) scale(${k2})`;
+    gFx.append('path').attr('class', 'spark').attr('d', BONE).attr('transform', at(x, gy, 0)).attr('fill', tone[i % tone.length])
+      .transition().delay(Math.random() * 110).duration(430).ease(d3.easeQuadOut).attr('transform', at((x + x1) / 2, top, 90 * k))
+      .transition().duration(620).ease(d3.easeQuadIn).attr('transform', at(x1, gy + 12 * s, 200 * k)).attr('opacity', .15).remove();
   }
   const dir = p.x >= 0 ? 1 : -1;
   for (let i = 0; i < 8; i++) {
