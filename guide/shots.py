@@ -36,7 +36,7 @@ if __name__ == '__main__':
         pg = open_app(b, 390, 844, None, 2); shot(pg, 'phone-overview'); to(pg, '.tree-wrap', 190); shot(pg, 'phone-tree'); pg.evaluate('scrollTo(0,0)')
         pg.evaluate("[...document.querySelectorAll('.appbar button')].find(e=>/sign in/i.test(e.textContent)).click()"); pg.wait_for_timeout(600); shot(pg, 'phone-signin')
         pg.evaluate("document.querySelector('dialog[open] input[type=checkbox]')?.click()"); pg.wait_for_timeout(500); pg.evaluate("(()=>{const i=[...document.querySelectorAll('dialog[open] input')].find(e=>e.type==='text');if(i){i.value='Tuli Example';i.dispatchEvent(new Event('input',{bubbles:true}))}})()"); shot(pg, 'phone-nogoogle')
-        pg = open_app(b, 390, 844, 'member', 2); person(pg, 'Frieda Hamata'); shot(pg, 'member-panel'); person(pg, 'Erastus Kandume'); shot(pg, 'memorial')
+        pg = open_app(b, 390, 844, 'member', 2); person(pg, 'Frieda Hamata'); pg.evaluate("document.querySelector('[data-ptab=acts]').click()"); shot(pg, 'member-panel'); person(pg, 'Erastus Kandume'); shot(pg, 'memorial')
         pg = open_app(b, 390, 844, 'member', 2); nav(pg, 'people'); shot(pg, 'people'); nav(pg, 'chat'); pg.evaluate("[...document.querySelectorAll('#chat-body button, #chat-body li')].find(e=>/That is what/.test(e.textContent))?.click()"); pg.wait_for_timeout(600); shot(pg, 'chat')
         pg = open_app(b, 390, 844, 'member', 2); pg.fill('.search input', 'Ha'); pg.wait_for_timeout(500); shot(pg, 'search')
         pg = open_app(b, 390, 844, 'member', 2); nav(pg, 'people'); pg.evaluate("[...document.querySelectorAll('button')].find(e=>/^\\s*My profile/.test(e.textContent)).click()"); pg.wait_for_timeout(600); shot(pg, 'profile-form-1')
