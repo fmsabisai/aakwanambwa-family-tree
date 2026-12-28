@@ -482,7 +482,6 @@ html.hc #splash { background: #000; }
   .splash-logo, .splash-word, .splash-word span, .splash-tag, .sp-sky { opacity: 1 !important; } .sp-sun { transform: translateY(4%) !important; }
   .splash-bar { width: min(60vmin, 340px) !important; } .sp-run, .sp-stars { display: none; } .sp-cattle { transform: translateX(6%) !important; }
 }
-}
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
@@ -786,8 +785,8 @@ body[data-view="chat"] .searchband { display: none; }
   .search.big input { height: 56px; font-size: 1.1rem; padding-left: 52px; }
   .search.big .ico { left: 16px; width: 22px; height: 22px; }
 }
-html.hc .searchband { background: #fff; }
-html.hc .search.big input { border-color: #000; }
+html.hc .searchband { background: #000; } html.hc .sb-title { color: #fff; }
+html.hc .search.big input { background: #000; color: #fff; border-color: #ffd400; }
 
 /* tree tools: full screen, expand all, collapse all, one branch at a time */
 .tree-tools { position: absolute; left: 10px; top: 10px; z-index: 3; display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100% - 72px); }

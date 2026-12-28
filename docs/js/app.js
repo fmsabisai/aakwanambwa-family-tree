@@ -2339,7 +2339,7 @@ async function glanceCanvas() {
   c.fillStyle = INK; c.font = F(800, 72); c.fillText('Family at a glance', M, 236);
   c.fillStyle = GREEN; c.font = F(600, 30);
   c.fillText(new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), M, 284);
-  c.drawImage(ele, W - M - 236, 62, 256, 256 * ele.height / ele.width);
+  c.drawImage(ele, W - M - 178, 52, 172, 172 * ele.height / ele.width);
   // KPI tiles
   const tiles = [[S.persons.size, 'People in the tree', '#fde8d3', GREEN], [(st.maxGen ?? 0) + 1, 'Generations', '#fde8d3', GREEN],
     [withProf.length, 'Profiles shared', '#fde8d3', GREEN], [count(d => d.seekingJob), 'Looking for work', '#f7ebe2', '#b4561b'],
