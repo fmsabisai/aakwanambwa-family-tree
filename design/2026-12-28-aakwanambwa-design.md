@@ -1,5 +1,7 @@
 # Aakwanambwa Family Tree: design (approved 2026-12-28)
 
+> The mahangu and cattle parts of this design were replaced by dog families on 28 December 2026; see the end of the plan.
+
 **Intent.** The fourth family app, for the Aakwanambwa, the clan of the dog: loyal, hard-working mahangu and cattle farmers.
 Everything the Okalyashanu, Aatundu and Aakwanaamba apps have, with its own theme.
 

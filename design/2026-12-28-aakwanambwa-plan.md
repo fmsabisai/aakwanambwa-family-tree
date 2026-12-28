@@ -13,4 +13,14 @@
 - [x] 9. Screenshots, guides, cards, QR codes, WhatsApp messages.
 - [x] 10. Android app, assetlinks.
 - [x] 11. Photo gateway.
-- [ ] 12. Kokoro narration and three video adverts.
+- [x] 12. Kokoro narration and three video adverts.
+
+## Change on 28 December 2026 (after the first version)
+
+The family asked for no mahangu in the design, only in the logo, and for cows that do not dominate. So:
+
+- Branches are sandy trails with paw prints; a golden paw shines behind every relative at the tip of the tree.
+- Under the oldest ancestor: kennels, two grown dogs, three puppies, a bowl and bones. One small cow far behind.
+- Opening: the dog runs in, its family trots past; two small cows on the horizon.
+- Texture: paw prints and bones. Tapping a relative throws little bones.
+- Films: the pack on the path, a tree of golden paws, kennels; two small cows far away; narration without mahangu.
