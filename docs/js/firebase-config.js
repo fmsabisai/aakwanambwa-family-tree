@@ -10,4 +10,4 @@ export const firebaseConfig = {
 
 // Photo gateway (Google Apps Script web app that keeps photos in a private Drive folder).
 // Set after deploying apps-script/Code.gs (Deploy > New deployment > Web app).
-export const PHOTO_API = "";
+export const PHOTO_API = "https://script.google.com/macros/s/AKfycbymgiiEjtBOivLN0B6B02QcsvCEuBOe2PLzfr2ehan8ej1R_ua12amRwzAaUOFyrf7X/exec";
