@@ -1,0 +1,12 @@
+node_modules/
+.firebase/
+*.log
+# private family data and original artwork - never in the public repo
+source/
+source_data/
+data.json
+guide/_build/
+firestore.seed.rules
+firebase.seed.json
+*.keystore
+__pycache__/

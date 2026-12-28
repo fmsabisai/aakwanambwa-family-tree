@@ -1,0 +1,14 @@
+{"n":"Shivolo ya Kandume","d":"1931","c":[
+ {"n":"Ndapewa Kandume","d":"1968","sp":"Petrus Hamata","c":[
+   {"n":"Frieda Hamata","pr":{"birthYear":1950,"gender":"female","location":"Example Village","employment":"retired"},"c":[
+     {"n":"Selma Hamata","sp":"Josef Example","pr":{"birthYear":1978,"gender":"female","location":"Oshakati","profession":"Nurse","occupation":"Nurse","employment":"employed","skills":["First aid / nursing","Cooking / catering"],"availableToHelp":true,"helpWith":["Elder care","Childcare"]},"c":[
+       {"n":"Tuli Hamata","pr":{"birthYear":2013,"gender":"female"}},{"n":"Joel Hamata","pr":{"birthYear":2016,"gender":"male"}},{"n":"Penda Hamata"}]},
+     {"n":"Josef Hamata","pr":{"birthYear":1975,"gender":"male","location":"Ondangwa","profession":"Plumber","occupation":"Plumber","employment":"self","businessName":"Hamata Plumbing","businessType":"Construction","skills":["Plumbing","Welding"],"availableToHelp":true,"helpWith":["Building & repairs","Transport / lifts"]},"c":[{"n":"Etuna Hamata"},{"n":"Lazarus Hamata"}]},
+     {"n":"Ester Hamata","pr":{"birthYear":1985,"gender":"female","location":"Windhoek","profession":"Teacher","occupation":"Mathematics teacher","employment":"employed","skills":["Tutoring","Baking"],"availableToHelp":true,"helpWith":["Homework help"]}}]},
+   {"n":"Lukas Hamata","d":"2009","c":[{"n":"Rauna Hamata"},{"n":"Simon Hamata"}]}]},
+ {"n":"Erastus Kandume","d":"1988","c":[
+   {"n":"Hafeni Kandume","pr":{"birthYear":1955,"gender":"male","location":"Example Village","employment":"retired","skills":["Livestock","Crop farming"]},"c":[
+     {"n":"Magdalena Kandume","pr":{"birthYear":1990,"gender":"female","location":"Walvis Bay","seekingJob":true,"employment":"unemployed","skills":["Bookkeeping","Sales"]}},
+     {"n":"Titus Kandume","c":[{"n":"Ndeshi Kandume"},{"n":"Paulina Kandume"}]}]},
+   {"n":"Olivia Kandume"}]},
+ {"n":"Martha Kandume","d":"1994","c":[{"n":"Sakaria Nangula Example"},{"n":"Loide Kandume","c":[{"n":"Gideon Kandume"},{"n":"Hosea Kandume"}]}]}]}

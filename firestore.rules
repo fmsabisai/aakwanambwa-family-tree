@@ -1,0 +1,309 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    // ---------- identity ----------
+    // Two ways in: a verified Google account, or a device sign-in (Firebase anonymous auth) for relatives
+    // without Google. A device user's id is 'device:<uid>' and only counts once the admin links it in /owners.
+    function isGoogle() { return request.auth != null && ('email' in request.auth.token)
+                                 && request.auth.token.email != null && request.auth.token.email_verified == true; }
+    function isDevice() { return request.auth != null && request.auth.token.firebase.sign_in_provider == 'anonymous'; }
+    function signedIn() { return isGoogle() || isDevice(); }
+    function email() { return isGoogle() ? request.auth.token.email.lower() : 'device:' + request.auth.uid; }
+    // The only admin is whoever has a doc in /admins (write-locked: managed from the console only).
+    function isAdmin() { return signedIn() && exists(/databases/$(db)/documents/admins/$(email())); }
+    function hasLink() { return signedIn() && exists(/databases/$(db)/documents/owners/$(email())); }
+    function link() { return get(/databases/$(db)/documents/owners/$(email())).data; }
+    function isMember() { return hasLink(); }                       // verified family member
+    // "Onkungulu Yezimo": trusted family-knowledge keepers approved by the admin. They may add and
+    // edit any person (names, children, deceased details), profiles and photos. Deleting stays admin-only.
+    function isElder() { return signedIn() && exists(/databases/$(db)/documents/elders/$(email())); }
+    // Admin helpers: an overall admin (an /admins doc without grantedBy, set up from the console) can give a
+    // verified member full admin access (/admins doc with grantedBy) or selected services (/staff/{email}.perms).
+    function isOverall() { return isAdmin() && !('grantedBy' in get(/databases/$(db)/documents/admins/$(email())).data); }
+    function can(p) { return isAdmin() || (signedIn() && exists(/databases/$(db)/documents/staff/$(email()))
+                         && p in get(/databases/$(db)/documents/staff/$(email())).data.perms); }
+    function isEditor() { return isAdmin() || isElder() || can('tree'); }
+    // A member manages their own node, plus any node the admin approved them to help.
+    function manages(id) { return hasLink() && (link().personId == id
+                                 || (('helps' in link()) && id in link().helps)); }
+    function str(v, max) { return v is string && v.size() <= max; }
+    function validPerson(d) { return str(d.name, 80) && d.name.size() > 0 && (!('note' in d) || str(d.note, 500))
+                                 && (!('spouse' in d) || str(d.spouse, 80)) && (!('married' in d) || d.married is bool); }
+
+    // ---------- family members ----------
+    match /persons/{pid} {
+      allow read: if true;
+      // Removing a person marks them deleted:true (so every device learns about it as a change); admin only.
+      function sameDeleted() { return request.resource.data.get('deleted', false) == resource.data.get('deleted', false); }
+      // Members add children only under a node they manage.
+      allow create: if isEditor() || can('requests') || (
+            manages(request.resource.data.parentId)
+         && request.resource.data.keys().hasOnly(['name','note','married','spouse','parentId','order','createdAt','createdBy','updatedAt','updatedBy'])
+         && validPerson(request.resource.data));
+      // Members edit only the children of a node they manage (name + note). Deceased details: admin only.
+      allow update: if (sameDeleted() || isAdmin()) && (isEditor() || (
+            (manages(resource.data.parentId) || manages(pid))
+         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','note','married','spouse','updatedAt','updatedBy'])
+         && validPerson(request.resource.data))
+         // Whoever adds children under a node may also put them in birth order.
+         || (manages(resource.data.parentId)
+         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['order','updatedAt','updatedBy'])
+         && request.resource.data.order is int && request.resource.data.order >= 0 && request.resource.data.order < 1000));
+      allow delete: if isAdmin();
+    }
+
+    match /elders/{e} {
+      allow read: if signedIn() && (e == email() || isAdmin() || isMember());
+      allow write: if can('roles');
+    }
+    // Recommendations of a relative to become Onkungulu Yezimo; the admin decides.
+    match /elderNominations/{nid} {
+      allow read: if can('roles') || (signedIn() && resource.data.byEmail == email());
+      allow create: if isMember()
+         && request.resource.data.byEmail == email()
+         && nid == email() + '__' + request.resource.data.personId
+         && request.resource.data.keys().hasOnly(['personId','personName','reason','byEmail','byName','byPersonId','createdAt'])
+         && request.resource.data.personId is string
+         && str(request.resource.data.reason, 1000) && request.resource.data.reason.size() > 0;
+      allow delete: if can('roles') || (signedIn() && resource.data.byEmail == email());
+    }
+
+    // App-wide settings: role name, family name, slogan, app name (settings/app) and app icon (settings/icon).
+    match /settings/{sid} {
+      allow read: if true;
+      allow write: if can('settings') && (
+        (sid == 'app' && request.resource.data.keys().hasOnly(['elderTitle','familyName','sloganShort','sloganFull','appName','updatedAt','updatedBy'])
+           && (!('elderTitle' in request.resource.data) || (str(request.resource.data.elderTitle, 40) && request.resource.data.elderTitle.size() > 0))
+           && (!('familyName' in request.resource.data) || str(request.resource.data.familyName, 60))
+           && (!('sloganShort' in request.resource.data) || str(request.resource.data.sloganShort, 80))
+           && (!('sloganFull' in request.resource.data) || str(request.resource.data.sloganFull, 1500))
+           && (!('appName' in request.resource.data) || (str(request.resource.data.appName, 40) && request.resource.data.appName.size() > 0)))
+        || (sid == 'icon' && request.resource.data.keys().hasOnly(['data','updatedAt','updatedBy'])
+           && str(request.resource.data.data, 450000)
+           && (request.resource.data.data == '' || request.resource.data.data.matches('data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+'))));
+    }
+
+    match /admins/{e} {
+      allow read: if signedIn() && (e == email() || isOverall());
+      allow create, update: if isOverall() && request.resource.data.keys().hasOnly(['name','grantedBy','grantedAt'])
+         && request.resource.data.grantedBy == email() && str(request.resource.data.name, 120);
+      allow delete: if isOverall() && ('grantedBy' in resource.data) && e != email();
+    }
+    match /staff/{e} {
+      allow read: if signedIn() && (e == email() || isOverall());
+      allow create, update: if isOverall() && request.resource.data.keys().hasOnly(['perms','name','grantedBy','grantedAt'])
+         && request.resource.data.perms is list && request.resource.data.perms.size() <= 12
+         && request.resource.data.grantedBy == email() && str(request.resource.data.name, 120);
+      allow delete: if isOverall();
+    }
+    // Requests by a verified member for an admin role; only an overall admin decides.
+    match /roleRequests/{e} {
+      allow read: if signedIn() && (e == email() || isOverall());
+      allow create, update: if isMember() && e == email()
+         && request.resource.data.keys().hasOnly(['full','perms','reason','displayName','personId','personName','createdAt'])
+         && request.resource.data.full is bool && request.resource.data.perms is list && request.resource.data.perms.size() <= 12
+         && str(request.resource.data.reason, 500) && str(request.resource.data.displayName, 120) && str(request.resource.data.personName, 120);
+      allow delete: if signedIn() && (e == email() || isOverall());
+    }
+
+    // Google account -> person link (+ approved "helps"). Verified members can read the directory
+    // (needed to invite family to events). Only the admin assigns.
+    match /owners/{e} {
+      allow read: if signedIn() && (e == email() || can('requests') || can('members') || isMember());
+      allow write: if can('requests') || can('members');
+    }
+
+    // "This is me" requests.
+    match /claims/{e} {
+      allow read: if signedIn() && (e == email() || can('requests'));
+      allow create, update: if signedIn() && e == email()
+         && request.resource.data.keys().hasOnly(['personId','personName','displayName','message','motherName','descendants','joinNew','parentId','parentName','lineage','children','chain','voiceId','voiceExp','voiceSecs','createdAt'])
+         && request.resource.data.personId is string
+         && (!('message' in request.resource.data) || str(request.resource.data.message, 500))
+         && (!('motherName' in request.resource.data) || str(request.resource.data.motherName, 80))
+         && (!('descendants' in request.resource.data) || str(request.resource.data.descendants, 500))
+         && (!('displayName' in request.resource.data) || str(request.resource.data.displayName, 80))
+         && (!('parentId' in request.resource.data) || str(request.resource.data.parentId, 64))
+         && (!('parentName' in request.resource.data) || str(request.resource.data.parentName, 80))
+         && (!('lineage' in request.resource.data) || str(request.resource.data.lineage, 1000))
+         && (!('joinNew' in request.resource.data) || request.resource.data.joinNew is bool)
+         && (!('children' in request.resource.data) || (request.resource.data.children is list && request.resource.data.children.size() <= 30))
+         && (!('chain' in request.resource.data) || (request.resource.data.chain is list && request.resource.data.chain.size() <= 20))
+         && (!('voiceId' in request.resource.data) || str(request.resource.data.voiceId, 64))
+         && (!('voiceExp' in request.resource.data) || request.resource.data.voiceExp is timestamp)
+         && (!('voiceSecs' in request.resource.data) || request.resource.data.voiceSecs is number);
+      allow delete: if signedIn() && (e == email() || can('requests'));
+    }
+
+    // Requests by a verified member to help another person's branch.
+    match /helpRequests/{rid} {
+      allow read: if can('requests') || (signedIn() && resource.data.helperEmail == email());
+      allow create: if isMember()
+         && request.resource.data.helperEmail == email()
+         && rid == email() + '__' + request.resource.data.personId
+         && request.resource.data.keys().hasOnly(['helperEmail','helperName','helperPersonId','personId','personName','reason','createdAt'])
+         && str(request.resource.data.reason, 500);
+      allow delete: if can('requests') || (signedIn() && resource.data.helperEmail == email());
+    }
+
+    // Family announcements (weddings, baptisms, confirmations, ...).
+    match /announcements/{aid} {
+      allow read: if can('events') || (isMember() && (
+            resource.data.audienceAll == true
+         || email() in resource.data.audienceEmails
+         || resource.data.createdByEmail == email()));
+      allow create: if (isMember() || isAdmin())
+         && request.resource.data.createdByEmail == email()
+         && str(request.resource.data.title, 140) && request.resource.data.title.size() > 0
+         && str(request.resource.data.details, 3000)
+         && request.resource.data.audienceAll is bool
+         && request.resource.data.audienceEmails is list;
+      allow update: if can('events') || (signedIn() && resource.data.createdByEmail == email()
+         && request.resource.data.createdByEmail == resource.data.createdByEmail);
+      allow delete: if can('events') || (signedIn() && resource.data.createdByEmail == email());
+    }
+
+    // Activity log: append-only. Everyone writes only their own entries; the admin reads all, members read their own.
+    match /activity/{id} {
+      allow read: if can('activity') || (signedIn() && resource.data.by == email());
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['by', 'byName', 'byPersonId', 'role', 'action', 'personId', 'personName', 'details', 'at'])
+        && request.resource.data.by == email() && request.resource.data.at == request.time
+        && request.resource.data.role in ['admin', 'elder', 'member', 'guest']
+        && (request.resource.data.role != 'admin' || isAdmin()) && (request.resource.data.role != 'elder' || isElder())
+        && request.resource.data.action is string && request.resource.data.action.size() <= 40
+        && request.resource.data.byName is string && request.resource.data.byName.size() <= 120
+        && request.resource.data.personName is string && request.resource.data.personName.size() <= 120
+        && request.resource.data.personId is string && request.resource.data.personId.size() <= 60
+        && request.resource.data.details is string && request.resource.data.details.size() <= 500;
+      allow update, delete: if false;
+    }
+
+    // News / updates shared with the admin (new births, marriages, deaths, corrections...).
+    match /reports/{rid} {
+      allow read: if can('news') || (signedIn() && resource.data.createdByEmail == email());
+      allow create: if signedIn()
+         && request.resource.data.createdByEmail == email()
+         && request.resource.data.status == 'new'
+         && str(request.resource.data.message, 3000) && request.resource.data.message.size() > 0
+         && request.resource.data.keys().hasOnly(['type','personId','personName','message','createdByEmail','createdByName','status','createdAt']);
+      allow update, delete: if can('news');
+    }
+
+    // Small avatar thumbnails (full photos live privately in the admin's Google Drive).
+    // Visible to verified members only; set by admin, the person themself, or the parent who manages them.
+    function canPhoto(pid) { return isEditor() || manages(pid)
+        || (exists(/databases/$(db)/documents/persons/$(pid))
+            && manages(get(/databases/$(db)/documents/persons/$(pid)).data.parentId)); }
+    match /thumbs/{pid} {
+      allow read: if isAdmin() || isMember();
+      allow create, update: if canPhoto(pid)
+         && request.resource.data.keys().hasOnly(['img','updatedAt','updatedBy'])
+         && request.resource.data.img is string && request.resource.data.img.size() < 60000;
+      allow delete: if canPhoto(pid);
+    }
+      // Self-shared profiles (age, work, skills, business, contact). Members only, never public.
+    // Written by the person themself, the parent who manages them, a helper, or the admin.
+    match /profiles/{pid} {
+      allow read: if isAdmin() || isMember();
+      allow create, update: if canPhoto(pid)
+         && request.resource.data.keys().hasOnly(['birthYear','gender','location','phone','whatsapp','email','occupation','profession',
+              'employment','seekingJob','jobInterests','availableToHelp','helpWith','skills','education','businessName','businessType',
+              'businessLocation','businessInfo','about','updatedAt','updatedBy'])
+         && (!('birthYear' in request.resource.data) || request.resource.data.birthYear is int)
+         && (!('skills' in request.resource.data) || (request.resource.data.skills is list && request.resource.data.skills.size() <= 30))
+         && (!('helpWith' in request.resource.data) || (request.resource.data.helpWith is list && request.resource.data.helpWith.size() <= 20))
+         && (!('about' in request.resource.data) || str(request.resource.data.about, 1000))
+         && (!('jobInterests' in request.resource.data) || str(request.resource.data.jobInterests, 500))
+         && (!('businessInfo' in request.resource.data) || str(request.resource.data.businessInfo, 500));
+      allow delete: if canPhoto(pid);
+    }
+
+    // Volunteers for tasks at family events. Members sign themselves up.
+    // ---------- presence (who is online) ----------
+    function inFamily() { return isAdmin() || isMember(); }
+    // Which branches each person left unfolded, so the tree reopens the same way for them (private to that person).
+    match /prefs/{em} {
+      allow read, delete: if signedIn() && em == email();
+      allow create, update: if signedIn() && em == email()
+         && request.resource.data.keys().hasOnly(['expanded','updatedAt'])
+         && request.resource.data.expanded is list && request.resource.data.expanded.size() <= 800;
+    }
+    // Devices that turned on notifications: the token is the id. Only the owner may write or remove it; nobody
+    // reads the list from the app (the photo gateway reads it as the admin to send notifications).
+    // Announcements to everyone (also sent as a push notification).
+    match /broadcasts/{id} {
+      allow read: if signedIn();
+      allow create: if can('broadcast') && request.resource.data.keys().hasOnly(['title','body','createdByEmail','createdByName','createdAt'])
+         && str(request.resource.data.title, 60) && str(request.resource.data.body, 300) && request.resource.data.body.size() > 0
+         && str(request.resource.data.createdByName, 80) && request.resource.data.createdByEmail == email();
+      allow delete: if can('broadcast');
+    }
+    match /pushTokens/{t} {
+      allow create, update: if signedIn() && request.resource.data.email == email()
+         && request.resource.data.keys().hasOnly(['email','ua','updatedAt']) && str(request.resource.data.ua, 200);
+      allow delete: if signedIn() && resource.data.email == email();
+    }
+    match /presence/{em} {
+      allow read: if inFamily();
+      allow create, update: if inFamily() && em == email()
+         && request.resource.data.keys().hasOnly(['name','personId','online','lastSeen'])
+         && str(request.resource.data.name, 120) && request.resource.data.online is bool;
+      allow delete: if signedIn() && em == email();
+    }
+
+    // ---------- one-to-one chat ----------
+    function okChat(d) { return d.keys().hasOnly(['members','names','lastText','lastAt','lastFrom','seen'])
+       && (!('lastText' in d) || str(d.lastText, 200)); }
+    // ITUMBULA: a new relative's spoken story (about 1 minute). It lives 24 hours: after that only the request
+    // admins can read it (so their app can delete it and the chat messages it was sent in).
+    match /voiceNotes/{vid} {
+      allow read: if can('requests') || (signedIn() && request.time < resource.data.expiresAt
+                       && (resource.data.by == email() || email() in resource.data.shared));
+      allow create: if signedIn() && request.resource.data.by == email()
+         && request.resource.data.keys().hasOnly(['by','byName','audio','secs','shared','msgs','createdAt','expiresAt'])
+         && str(request.resource.data.byName, 80) && str(request.resource.data.audio, 950000)
+         && request.resource.data.secs is number && request.resource.data.secs <= 65
+         && request.resource.data.shared == [] && request.resource.data.msgs == []
+         && request.resource.data.createdAt == request.time
+         && request.resource.data.expiresAt is timestamp && request.resource.data.expiresAt <= request.time + duration.value(25, 'h');
+      allow update: if can('requests') && request.time < resource.data.expiresAt
+         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['shared','msgs'])
+         && request.resource.data.shared is list && request.resource.data.shared.size() <= 300
+         && request.resource.data.msgs is list && request.resource.data.msgs.size() <= 300;
+      allow delete: if can('requests') || (signedIn() && (resource.data.by == email() || request.time >= resource.data.expiresAt));
+    }
+    match /chats/{cid} {
+      allow read: if (isGoogle() && request.auth.token.email in resource.data.members) || (isDevice() && ('device:' + request.auth.uid) in resource.data.members);
+      allow create: if inFamily()
+         && request.resource.data.members is list && request.resource.data.members.size() == 2
+         && email() in request.resource.data.members
+         && request.resource.data.members[0] < request.resource.data.members[1]
+         && cid == request.resource.data.members[0] + '__' + request.resource.data.members[1]
+         && okChat(request.resource.data);
+      allow update: if signedIn() && email() in resource.data.members
+         && request.resource.data.members == resource.data.members && okChat(request.resource.data);
+      allow delete: if isAdmin();
+      match /messages/{mid} {
+        allow read: if signedIn() && email() in get(/databases/$(db)/documents/chats/$(cid)).data.members;
+        allow create: if inFamily() && email() in get(/databases/$(db)/documents/chats/$(cid)).data.members
+           && request.resource.data.keys().hasOnly(['from','text','at','voiceId','voiceExp'])
+           && request.resource.data.from == email()
+           && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 2000
+           && (!('voiceId' in request.resource.data) || (can('requests') && str(request.resource.data.voiceId, 64) && request.resource.data.voiceExp is timestamp));
+        allow delete: if isAdmin() || (signedIn() && resource.data.from == email()) || (can('requests') && 'voiceId' in resource.data);
+      }
+    }
+
+    match /volunteers/{vid} {
+      allow read: if isAdmin() || isMember();
+      allow create: if isMember()
+         && request.resource.data.email == email()
+         && vid == request.resource.data.annId + '__' + request.resource.data.taskId + '__' + email()
+         && request.resource.data.keys().hasOnly(['annId','taskId','email','name','personId','createdAt']);
+      allow delete: if isAdmin() || (signedIn() && resource.data.email == email())
+         || (signedIn() && get(/databases/$(db)/documents/announcements/$(resource.data.annId)).data.createdByEmail == email());
+    }
+  }
+}
